@@ -1,0 +1,28 @@
+# Git metadata
+.git/
+.gitignore
+
+# GitHub Actions
+.github/
+
+# TLS credentials
+tls/
+*.key
+*.crt
+*.pem
+
+# Kubernetes manifests
+k8s/
+
+# Traefik configuration dump
+traefik-default-values.yaml
+
+# Documentation
+README.md
+LICENSE
+screenshots/
+
+# Temporary files
+*.log
+*.tmp
+response
