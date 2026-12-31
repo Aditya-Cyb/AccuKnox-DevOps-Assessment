@@ -131,6 +131,10 @@ jobs:
 
           "IMAGE_REF=$image" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
 
+          $archive = Join-Path $env:RUNNER_TEMP "wisecow-$env:GITHUB_RUN_ID-$env:GITHUB_RUN_ATTEMPT.tar"
+
+          "IMAGE_ARCHIVE=$archive" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+
           Write-Host "Deployment image: $image"
 
       - name: Verify local Kubernetes environment
@@ -153,12 +157,29 @@ jobs:
 
       - name: Pull Docker image from GHCR
         run: |
-          docker pull $env:IMAGE_REF
+          docker pull --platform linux/amd64 $env:IMAGE_REF
           if ($LASTEXITCODE -ne 0) { exit 1 }
 
-      - name: Load Docker image into KIND
+      - name: Export platform-specific Docker image
         run: |
-          kind load docker-image $env:IMAGE_REF --name wisecow-cluster
+          docker save --platform linux/amd64 -o "$env:IMAGE_ARCHIVE" $env:IMAGE_REF
+          if ($LASTEXITCODE -ne 0) { exit 1 }
+
+          Get-Item "$env:IMAGE_ARCHIVE" |
+            Select-Object Name, Length
+
+          Write-Host "Docker image archive created successfully!"
+
+      - name: Load Docker image archive into KIND
+        run: |
+          kind load image-archive "$env:IMAGE_ARCHIVE" --name wisecow-cluster
+          if ($LASTEXITCODE -ne 0) { exit 1 }
+
+          Write-Host "Docker image loaded into KIND successfully!"
+
+      - name: Verify image inside KIND
+        run: |
+          docker exec wisecow-cluster-control-plane crictl inspecti $env:IMAGE_REF
           if ($LASTEXITCODE -ne 0) { exit 1 }
 
       - name: Update Kubernetes deployment
@@ -180,3 +201,11 @@ jobs:
           if ($LASTEXITCODE -ne 0) { exit 1 }
 
           Write-Host "Wisecow Continuous Deployment completed successfully!"
+
+      - name: Clean up temporary image archive
+        if: always()
+        run: |
+          if ($env:IMAGE_ARCHIVE -and (Test-Path -LiteralPath $env:IMAGE_ARCHIVE)) {
+            Remove-Item -LiteralPath $env:IMAGE_ARCHIVE -Force
+            Write-Host "Temporary image archive removed successfully!"
+          }
