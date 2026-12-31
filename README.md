@@ -1,5 +1,42 @@
 # Wisecow – AccuKnox DevOps Assessment
 
+
+## Assessment Overview
+
+This repository contains both completed problem statements
+for the AccuKnox DevOps Trainee Practical Assessment.
+
+| Problem Statement | Implementation | Status |
+|---|---|---|
+| Problem 1 | Wisecow Containerization, Kubernetes, CI/CD and TLS | Completed |
+| Problem 2 | System Health Monitoring and Application Health Checker | Completed |
+
+### Problem Statement 1 — Wisecow Application
+
+- Docker containerization
+- Kubernetes deployment using KIND
+- GitHub Actions CI/CD pipeline
+- GitHub Container Registry (GHCR)
+- Continuous deployment validated using a self-hosted runner
+- Traefik Ingress and TLS implementation
+
+Detailed implementation is documented below.
+
+### Problem Statement 2 — Scripting and Automation
+
+- Python-based System Health Monitoring Script
+- Python-based Application Health Checker
+- Configurable thresholds and alerts
+- HTTP status code evaluation
+- Docker-based Linux testing
+- Persistent logging and error handling
+- Functional testing with screenshots
+
+[View Problem Statement 2 — Complete Documentation](./problem-2-scripting/README.md)
+
+---
+
+
 ## 1. Project Overview
 
 This project demonstrates the containerization, Kubernetes deployment,
