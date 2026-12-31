@@ -16,6 +16,11 @@ permissions:
   contents: read
 
 jobs:
+
+  # ==========================================
+  # CI: BUILD, TEST AND PUBLISH DOCKER IMAGE
+  # ==========================================
+
   build-test-publish:
     name: Build, Test and Publish Docker Image
     runs-on: ubuntu-latest
@@ -93,6 +98,10 @@ jobs:
 
           echo "Docker images published successfully!"
 
+  # ==========================================
+  # CD: DEPLOY APPLICATION TO KIND KUBERNETES
+  # ==========================================
+
   deploy-to-kubernetes:
     name: Deploy Wisecow to KIND Kubernetes
     needs: build-test-publish
@@ -119,7 +128,9 @@ jobs:
       - name: Set deployment image
         run: |
           $image = "ghcr.io/$($env:GITHUB_REPOSITORY.ToLowerInvariant()):$env:GITHUB_SHA"
+
           "IMAGE_REF=$image" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+
           Write-Host "Deployment image: $image"
 
       - name: Verify local Kubernetes environment
@@ -134,11 +145,11 @@ jobs:
           if ($LASTEXITCODE -ne 0) { exit 1 }
 
       - name: Login to GitHub Container Registry
-        env:
-          GHCR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: |
-          $env:GHCR_TOKEN | docker login ghcr.io --username $env:GITHUB_ACTOR --password-stdin
-          if ($LASTEXITCODE -ne 0) { exit 1 }
+        uses: docker/login-action@v4
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Pull Docker image from GHCR
         run: |
@@ -169,8 +180,3 @@ jobs:
           if ($LASTEXITCODE -ne 0) { exit 1 }
 
           Write-Host "Wisecow Continuous Deployment completed successfully!"
-
-      - name: Logout from GHCR
-        if: always()
-        run: |
-          docker logout ghcr.io
