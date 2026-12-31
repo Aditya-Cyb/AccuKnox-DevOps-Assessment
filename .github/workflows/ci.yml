@@ -101,12 +101,22 @@ jobs:
   # ==========================================
   # CD: DEPLOY APPLICATION TO KIND KUBERNETES
   # ==========================================
+  # Successfully implemented and tested.
+  # Disabled by default to protect the personal
+  # host environment after runner removal.
+  #
+  # To enable:
+  # 1. Use a private repository.
+  # 2. Configure a compatible self-hosted runner.
+  # 3. Set ENABLE_LOCAL_CD repository variable
+  #    to true.
+  # ==========================================
 
   deploy-to-kubernetes:
     name: Deploy Wisecow to KIND Kubernetes
     needs: build-test-publish
 
-    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && github.event.repository.private == true
+    if: ${{ vars.ENABLE_LOCAL_CD == 'true' && github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && github.event.repository.private == true }}
 
     runs-on: [self-hosted, Windows, X64, wisecow-cd]
 

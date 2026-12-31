@@ -2298,3 +2298,45 @@ This repository contains the DevOps implementation,
 Kubernetes configuration, CI/CD automation, TLS
 configuration, and technical documentation prepared
 for the AccuKnox DevOps Trainee Practical Assessment.
+
+
+---
+
+## 26. Continuous Deployment — Security and Availability Note
+
+Continuous deployment was successfully implemented and
+validated using a Windows self-hosted GitHub Actions runner
+connected to a local KIND Kubernetes cluster.
+
+The self-hosted runner was intentionally unregistered after
+successful testing to protect the personal host environment
+before making this repository public.
+
+### Current Pipeline Status
+
+| Component | Status |
+|---|---|
+| Docker Image Build | Enabled |
+| Automated Application Testing | Enabled |
+| GHCR Image Publishing | Enabled |
+| Local Continuous Deployment | Disabled by default |
+| CD Implementation and Testing | Successfully validated |
+| Self-hosted Runner | Safely unregistered |
+
+Successful continuous deployment evidence is preserved
+in the repository screenshots.
+
+### Re-enabling Local Continuous Deployment
+
+1. Use a private GitHub repository.
+2. Configure a Windows X64 self-hosted runner.
+3. Assign the custom runner label `wisecow-cd`.
+4. Configure Docker, KIND and kubectl.
+5. Ensure the KIND cluster `wisecow-cluster` is running
+   with the required Kubernetes resources.
+6. Create the repository Actions variable
+   `ENABLE_LOCAL_CD` with the value `true`.
+7. Trigger the GitHub Actions workflow.
+
+This configuration preserves the implemented CD workflow
+while protecting the personal host environment.
